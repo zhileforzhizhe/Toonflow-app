@@ -1,0 +1,61 @@
+name: 同步上游并重放 clean 修改
+
+on:
+  schedule:
+    # 每天北京时间 03:23 自动检查上游更新
+    - cron: "23 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: fork-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出 clean 分支（完整历史）
+        uses: actions/checkout@v4
+        with:
+          ref: clean
+          fetch-depth: 0
+
+      - name: 配置 git 身份
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: 拉取上游 master
+        run: |
+          git remote add upstream https://github.com/HBAI-Ltd/Toonflow-app.git || true
+          git fetch upstream master
+
+      - name: 更新 master 镜像（仅快进）
+        run: |
+          git checkout -B master upstream/master
+          git push origin master
+
+      - name: 将 clean 变基到最新上游
+        id: rebase
+        run: |
+          git checkout clean
+          if git rebase upstream/master; then
+            git push --force-with-lease origin clean
+          else
+            git rebase --abort
+            echo "conflict=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 同步冲突时创建 Issue 提醒
+        if: steps.rebase.outputs.conflict == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHORT=$(git rev-parse --short upstream/master)
+          gh issue create \
+            --title "上游 ${SHORT} 与 clean 分支冲突，需要手动处理" \
+            --body "自动变基失败：上游最新提交 ${SHORT} 与 clean 分支的改动冲突。请按 CLEAN_FORK.md 的说明手动 rebase 并解决冲突。"

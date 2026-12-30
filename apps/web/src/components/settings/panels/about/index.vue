@@ -68,7 +68,8 @@
       </a>
     </el-card>
 
-    <el-card v-if="!publicWeb" class="infoCard" shadow="never">
+    <!-- clean fork：隐藏官方微信交流群 / 商务合作入口 -->
+    <el-card v-if="false" class="infoCard" shadow="never">
       <div class="cardHeader">
         <div class="cardLabel">
           <icon-brand-wechat :size="20" aria-hidden="true" />
@@ -101,7 +102,8 @@
       </div>
     </el-card>
 
-    <section v-if="!publicWeb" class="sponsorPanel" aria-label="赞助商">
+    <!-- clean fork：隐藏赞助商展位与“成为赞助商”入口 -->
+    <section v-if="false" class="sponsorPanel" aria-label="赞助商">
       <h3 class="sponsorTitle">
         <icon-gift :size="20" aria-hidden="true" />
         赞助商

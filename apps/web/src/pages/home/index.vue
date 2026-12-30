@@ -191,6 +191,9 @@ watch([creating, opening], ([creating, opening]) => {
   }
 }, { flush: "sync" });
 async function loadAdvertisements() {
+  // clean fork：首页横幅与侧栏推广位不加载、不展示任何广告/活动内容。
+  advertisements.value = { banner: null, banners: [], bannerMode: "carousel", bannerInterval: 5, sidebar: [] };
+  return;
   // ACT: 默认读取后台配置；开发环境显式指定预览模式时才使用临时预览。
   const preview = router.currentRoute.value.query.advertisementPreview;
   if (import.meta.env.DEV && typeof preview === "string" && ["text", "image", "web", "carousel", "stack"].includes(preview)) {

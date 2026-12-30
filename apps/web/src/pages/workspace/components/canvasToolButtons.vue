@@ -33,8 +33,11 @@
             <el-button tag="a" text :icon="IconBug" href="https://docs.qq.com/smartsheet/form/EmvmQBrmlPmr%2Fss_vsqk2v%2FvhiGzE?tab=ss_vsqk2v" target="_blank" rel="noopener noreferrer" title="Toonflow 需求/BUG反馈表" @click="helpVisible = false">
               汇报 BUG
             </el-button>
-            <el-button text :icon="IconBrandWechat" @click="showContact('community')">加入交流群</el-button>
-            <el-button text :icon="IconBriefcase" @click="showContact('business')">商务合作</el-button>
+            <!-- clean fork：隐藏官方交流群与商务合作入口 -->
+            <template v-if="false">
+              <el-button text :icon="IconBrandWechat" @click="showContact('community')">加入交流群</el-button>
+              <el-button text :icon="IconBriefcase" @click="showContact('business')">商务合作</el-button>
+            </template>
           </div>
         </el-popover>
       </span>
